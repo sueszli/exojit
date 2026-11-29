@@ -1,20 +1,21 @@
 .PHONY: precommit-hook
 precommit-hook:
-	@common_dir="$$(git rev-parse --git-common-dir 2>/dev/null)"; \
-	hooks_path="$$(git config --get core.hooksPath 2>/dev/null)"; \
-	hook="$$common_dir/hooks/pre-push"; \
-	if [ -n "$$common_dir" ] && [ -z "$$hooks_path" ] && [ ! -e "$$hook" ] && [ ! -L "$$hook" ]; then \
-		mkdir -p "$$common_dir/hooks" && printf '#!/bin/sh\nmake precommit\n' > "$$hook" && chmod +x "$$hook"; \
-	fi
+	@! git rev-parse --git-dir >/dev/null 2>&1 || \
+	test -n "$$(git config --get core.hooksPath)" || \
+	test -e "$$(git rev-parse --git-path hooks/pre-push)" || \
+	test -L "$$(git rev-parse --git-path hooks/pre-push)" || ( \
+		cd "$$(git rev-parse --path-format=absolute --git-common-dir)" && mkdir -p hooks && \
+		printf '#!/bin/sh\nmake precommit\n' > hooks/pre-push && chmod +x hooks/pre-push \
+	)
 
 .PHONY: fmt
 fmt:
-	uv run ruff check --fix --line-length 5000 --target-version py314 --extend-select I --ignore F403,F405,F821,E731,E402,PLE0643,B008,UP040,RUF016,PLC0206,SIM115 exojit.py backend_metal.py bench_microgpt tests example.py
-	uv run ruff format --line-length 5000 --target-version py314 exojit.py backend_metal.py bench_microgpt tests example.py
+	uv run ruff check --fix *.py bench_microgpt tests
+	uv run ruff format *.py bench_microgpt tests
 
 .PHONY: lint
 lint:
-	uv run vulture --min-confidence 80 exojit.py backend_metal.py bench_microgpt tests example.py
+	uv run vulture --min-confidence 80 *.py bench_microgpt tests
 	uv run pyright exojit.py backend_metal.py
 
 .PHONY: microgpt

@@ -42,3 +42,11 @@ addopts = "-n auto -v"
 
 [project.scripts]
 exojit = "exojit:cli"
+
+[tool.ruff]
+line-length = 5000
+target-version = "py314"
+
+[tool.ruff.lint]
+extend-select = ["I"]
+ignore = ["F403", "F405", "F821", "E731", "E402", "PLE0643", "B008", "UP040", "RUF016", "PLC0206", "SIM115"]
