@@ -22,8 +22,8 @@ lint:
 microgpt:
 	uv run python bench_microgpt/exojit_impl.py
 
-.PHONY: tests
-tests:
+.PHONY: test
+test:
 	uv run pytest -W ignore tests/
 	uv run lit -j $$(nproc 2>/dev/null || sysctl -n hw.logicalcpu) tests/filecheck/
 
@@ -34,7 +34,7 @@ precommit:
 	$(MAKE) fmt
 	$(MAKE) lint
 	uv run python example.py
-	$(MAKE) tests
+	$(MAKE) test
 
 .PHONY: leaderboard
 leaderboard:
